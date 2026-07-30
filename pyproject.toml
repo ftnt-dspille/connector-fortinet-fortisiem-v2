@@ -1,0 +1,39 @@
+# Config-only project file: the connector itself is a FortiSOAR package (imported
+# on-box from the fortinet-fortisiemv2/ directory) and is not pip-installable.
+# This file carries the ruff + pytest configuration the CI workflows use.
+
+[project]
+name = "connector-fortinet-fortisiem-v2"
+version = "6.0.0"
+description = "FortiSOAR Fortinet FortiSIEM v2 connector -- async operations, MCP investigation tools, and native incident ingestion."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Put the repo root on sys.path so the off-box stubs in tests/conftest.py resolve.
+pythonpath = ["."]
+asyncio_mode = "auto"
+addopts = "-ra -q"
+markers = [
+    "live: tests that need a real FortiSIEM appliance (opt-in via FSM_* env vars)",
+]
+filterwarnings = [
+    "ignore::urllib3.exceptions.InsecureRequestWarning",
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+# The connector ships as a FortiSOAR package and follows that codebase's
+# conventions (wildcard imports from .connections, in particular), so lint the
+# test suite and leave the vendored connector package alone.
+include = ["tests/**/*.py"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, isort, pyupgrade, bugbear
+select = ["F", "E", "W", "I", "UP", "B"]

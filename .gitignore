@@ -1,0 +1,12 @@
+*.tgz
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+
+# Live-test credentials -- never commit these. The .example template is tracked.
+.env
+.env.*
+!.env.example
+tests/.env
