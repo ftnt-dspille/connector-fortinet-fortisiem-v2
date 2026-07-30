@@ -7,11 +7,16 @@ connector operations through the pyfortisiem client layer.
 from __future__ import annotations
 
 import asyncio
+import json
 
 import httpx
 import pytest
-from pyfortisiem import AsyncFortiSIEMClient
-from pyfortisiem.models import Event, Incident, IncidentWithEvents
+
+from pyfortisiem import AsyncFortiSIEMClient, FortiSIEMError
+from pyfortisiem.models import Incident, Event, IncidentWithEvents
+
+from conftest import FakeFortiSIEM
+
 
 # ---------------------------------------------------------------------------
 # helpers -- build an async client wired to the fake transport
@@ -171,7 +176,7 @@ class TestFieldMapping:
         assert alerts[1]["external_id"] == "789012"
 
     def test_status_mapping(self):
-        from fortisiemv2.field_mapping import INCIDENT_STATUS_MAP
+        from fortisiemv2.field_mapping import map_incident_to_alert, INCIDENT_STATUS_MAP
 
         assert INCIDENT_STATUS_MAP[0] == "Open"
         assert INCIDENT_STATUS_MAP[1] == "Resolved"
@@ -207,8 +212,8 @@ class TestFieldMapping:
 class TestIngestion:
     def test_ingest_incidents_basic(self, fake, basic_config):
         """Test that ingest_incidents returns mapped alert dicts."""
-        import fortisiemv2.ingestion as ing_mod
         from fortisiemv2.ingestion import ingest_incidents
+        import fortisiemv2.ingestion as ing_mod
 
         original_get_async = ing_mod.get_async_client
 
@@ -327,7 +332,7 @@ class TestIncidentPagination:
 
     def test_ignored_start_cannot_loop_forever(self):
         """A server that ignores `start` must not spin the loop indefinitely."""
-        from fortisiemv2.ingestion import MAX_INCIDENTS_PER_RUN, _list_all_incidents
+        from fortisiemv2.ingestion import _list_all_incidents, MAX_INCIDENTS_PER_RUN
 
         class IgnoresStart:
             async def list_incidents(self, *, size, start=0, **kw):

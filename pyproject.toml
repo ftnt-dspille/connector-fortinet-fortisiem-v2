@@ -37,3 +37,12 @@ include = ["tests/**/*.py"]
 [tool.ruff.lint]
 # pyflakes, pycodestyle, isort, pyupgrade, bugbear
 select = ["F", "E", "W", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# The suite loads the connector through a virtual "fortisiemv2" package built in
+# conftest (the real directory name has hyphens, so it is not importable). That
+# machinery is order-sensitive: reordering `from fortisiemv2.X import name` after
+# `import fortisiemv2.X as mod` makes the from-import fail on Python <= 3.13.
+# isort must therefore not reorder these, and the deliberately-unused imports
+# below document the module surface the tests exercise.
+"tests/*" = ["I001", "F401"]
